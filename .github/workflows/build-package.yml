@@ -1,0 +1,42 @@
+name: Build PixelCore.pkg
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out package tools
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Download PixelCore emulator projects
+        run: |
+          mkdir -p projects
+          git clone --depth 1 https://github.com/kaz1071/PixelCore---NES.git projects/NES
+          git clone --depth 1 https://github.com/kaz1071/PixelCore---SNES.git projects/SNES
+          git clone --depth 1 https://github.com/kaz1071/PixelCore---N64.git projects/N64
+
+      - name: Build and verify package
+        run: |
+          mkdir -p dist
+          python tools/pixelcore_pkg.py create dist/PixelCore.pkg projects/NES projects/SNES projects/N64
+          python tools/pixelcore_pkg.py verify dist/PixelCore.pkg
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelCore-package
+          path: |
+            dist/PixelCore.pkg
+            dist/PixelCore.pkg.sha256
+          if-no-files-found: error
+          compression-level: 0
