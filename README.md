@@ -2,11 +2,17 @@
 
 **One package for the PixelCore projects.**
 
-PixelCore.pkg is the collection and packaging tool for the PixelCore emulator projects. It is designed to bundle source code, assets, documentation, and build files into one portable `.pkg` archive.
+PixelCore.pkg is the collection and packaging tool for the PixelCore emulator projects. It bundles source code, assets, documentation, and project files into one portable `.pkg` archive.
 
 ## Projects
 
-The package layout is:
+The combined package contains:
+
+- [PixelCore - NES](https://github.com/kaz1071/PixelCore---NES)
+- [PixelCore - SNES](https://github.com/kaz1071/PixelCore---SNES)
+- [PixelCore - N64](https://github.com/kaz1071/PixelCore---N64)
+
+The archive layout is:
 
 ```text
 PixelCore.pkg
@@ -17,39 +23,41 @@ PixelCore.pkg
     └── manifest.json
 ```
 
-Add more project folders as PixelCore grows. The packager accepts any number of source directories.
+## Build the combined package on GitHub
 
-## Create a package
+1. Open the **Actions** tab in this repository.
+2. Select **Build PixelCore.pkg**.
+3. Choose **Run workflow**.
+4. When it finishes, open the workflow run and download the **PixelCore-package** artifact.
+
+The workflow shallow-clones the three emulator repositories, creates the archive, verifies its hashes, and uploads both `PixelCore.pkg` and `PixelCore.pkg.sha256`. It does not copy Git history or include common build folders and game ROM files.
+
+## Build a package locally
 
 Python 3 is required. No third-party Python packages are needed.
 
 From the repository root, run:
 
 ```bash
-python tools/pixelcore_pkg.py create PixelCore.pkg NES SNES N64
+python tools/pixelcore_pkg.py create PixelCore.pkg /path/to/NES /path/to/SNES /path/to/N64
 ```
 
-Replace the folder names with the locations of the project folders on your computer. The command creates:
+The command creates:
 
 - `PixelCore.pkg` — a ZIP-compatible archive containing the project files and an internal manifest.
 - `PixelCore.pkg.sha256` — a SHA-256 checksum file for verifying the complete package.
 
 The packager skips common build/cache folders, Git metadata, and common game ROM file extensions. It does not modify or delete your source folders.
 
-## Verify a package
+## Verify, list, or extract
 
 ```bash
 python tools/pixelcore_pkg.py verify PixelCore.pkg
-```
-
-Verification checks both the external SHA-256 checksum (when the sidecar file is present) and every file hash recorded in the internal manifest.
-
-## List or extract
-
-```bash
 python tools/pixelcore_pkg.py list PixelCore.pkg
 python tools/pixelcore_pkg.py extract PixelCore.pkg ./PixelCore-extracted
 ``
+
+Verification checks the external SHA-256 checksum (when the sidecar file is present) and every file hash recorded in the internal manifest.
 
 ## Package format
 
