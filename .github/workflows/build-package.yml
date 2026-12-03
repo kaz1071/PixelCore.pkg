@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Check out package tools
         uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v6
